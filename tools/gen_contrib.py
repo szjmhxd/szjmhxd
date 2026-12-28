@@ -78,26 +78,24 @@ def level_of(n):
 
 
 def token():
-    tok = (
-        os.environ.get("CONTRIB_TOKEN")
-        or os.environ.get("GITHUB_TOKEN")
-        or os.environ.get("GH_TOKEN")
-    )
-    if tok:
-        return tok
+    for name in ("CONTRIB_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"):
+        tok = os.environ.get(name)
+        if tok:
+            return tok, name
     gh = shutil.which("gh")
     if gh:
         try:
-            return subprocess.check_output([gh, "auth", "token"], text=True).strip()
+            return subprocess.check_output([gh, "auth", "token"], text=True).strip(), "gh auth token"
         except Exception:
             pass
-    return None
+    return None, ""
 
 
 def fetch():
-    tok = token()
+    tok, src = token()
     if not tok:
         raise RuntimeError("没有可用的 GitHub token")
+    print(f"token source: {src}")
     req = urllib.request.Request(
         "https://api.github.com/graphql",
         data=json.dumps({"query": QUERY, "variables": {"login": USER}}).encode(),
