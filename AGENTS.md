@@ -20,7 +20,7 @@
   - `CYAN` 青 = 自用工具
   - `YELLOW` 黄 = AHK 脚本
 - **CDN 缓存版本参数**：`README.md` 中 `assets/proj/*.svg` 和 `contrib*.svg` 带 `?v=N`，
-  素材内容有可见变化时把对应 `?v=` 递增（当前名签为 `?v=2`，热力图为 `?v=4`）。
+  素材内容有可见变化时把对应 `?v=` 递增（当前名签为 `?v=2`，热力图为 `?v=5`）。
 - **字体**：英文/数字点阵用内置 5x7 字模 `FONT5x7`，不依赖系统字体；
   banner 的中文文案用 `C:/Windows/Fonts/msyhbd.ttc`（微软雅黑粗体，写死在 `gen_banner.py` 的 `FONT_PATH`），
   所以 `gen_banner.py` 目前只在 Windows 上能直接跑，其余脚本无字体依赖。
