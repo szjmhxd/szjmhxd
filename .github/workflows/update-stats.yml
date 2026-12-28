@@ -27,8 +27,9 @@ jobs:
 
       - name: 重新生成贡献热力图
         env:
-          # 本人 PAT（secret: CONTRIB_TOKEN）才能看到私有仓库的每日提交；未配置时回退默认 token，仅统计公开贡献
-          GITHUB_TOKEN: ${{ secrets.CONTRIB_TOKEN || secrets.GITHUB_TOKEN }}
+          # 本人 Classic PAT（secret: CONTRIB_TOKEN）才能看到私有仓库的每日提交；未配置时回退默认 token，仅统计公开贡献
+          CONTRIB_TOKEN: ${{ secrets.CONTRIB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python tools/gen_contrib.py
 
       - name: 提交变更
