@@ -1,6 +1,7 @@
 """生成像素风 GitHub 统计卡片。
 
-数据来源：GitHub REST API（公开数据，无需 token）
+数据来源：GitHub REST API 的公开端点（/users/{USER}、/users/{USER}/repos），
+只统计公开仓库，不包含私有仓库；有 GITHUB_TOKEN 时自动附带，减少匿名限流。
 输出：assets/stats.svg、assets/stats-dark.svg
 
 为什么不直接用 github-readme-stats：
@@ -13,6 +14,7 @@
     python tools/gen_stats.py
 """
 import json
+import os
 import pathlib
 import sys
 import urllib.request
@@ -33,13 +35,14 @@ W, H = 1200, 300
 
 
 def fetch(url):
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "profile-stats-generator",
-            "Accept": "application/vnd.github+json",
-        },
-    )
+    headers = {
+        "User-Agent": "profile-stats-generator",
+        "Accept": "application/vnd.github+json",
+    }
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=25) as r:
         return json.load(r)
 

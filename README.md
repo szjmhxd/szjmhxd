@@ -13,8 +13,8 @@
     浅色  python tools/gen_banner.py
     深色  THEME=dark python tools/gen_banner.py
     名签  python tools/gen_projects.py
-    热力  python tools/gen_contrib.py      （需要 GITHUB_TOKEN 或已登录的 gh）
-    统计  python tools/gen_stats.py        （每日由 Actions 自动重算）
+    热力  python tools/gen_contrib.py      （本人 GITHUB_TOKEN / gh；含私有贡献，Actions 用 CONTRIB_TOKEN）
+    统计  python tools/gen_stats.py        （仅公开仓库；每日由 Actions 自动重算）
   ═══════════════════════════════════════════════════════════
 -->
 
@@ -68,8 +68,8 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/contrib-dark.svg?v=3" />
-  <img src="./assets/contrib.svg?v=3" width="100%" alt="近一年每日提交热力图，附活跃天数、最长连续与单日峰值" />
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/contrib-dark.svg?v=4" />
+  <img src="./assets/contrib.svg?v=4" width="100%" alt="近一年每日提交热力图，附活跃天数、最长连续与单日峰值" />
 </picture>
 
 </div>

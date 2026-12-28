@@ -20,7 +20,7 @@
   - `CYAN` 青 = 自用工具
   - `YELLOW` 黄 = AHK 脚本
 - **CDN 缓存版本参数**：`README.md` 中 `assets/proj/*.svg` 和 `contrib*.svg` 带 `?v=N`，
-  素材内容有可见变化时把对应 `?v=` 递增（当前名签为 `?v=2`，热力图为 `?v=3`）。
+  素材内容有可见变化时把对应 `?v=` 递增（当前名签为 `?v=2`，热力图为 `?v=4`）。
 - **字体**：英文/数字点阵用内置 5x7 字模 `FONT5x7`，不依赖系统字体；
   banner 的中文文案用 `C:/Windows/Fonts/msyhbd.ttc`（微软雅黑粗体，写死在 `gen_banner.py` 的 `FONT_PATH`），
   所以 `gen_banner.py` 目前只在 Windows 上能直接跑，其余脚本无字体依赖。
@@ -112,11 +112,17 @@ assets/
 
 - 平时不用管，Actions 每天自动跑。
 - 手动刷新：
-  - `python tools/gen_stats.py`：匿名 REST 也能跑；数据来源 `api.github.com/users/{USER}` 与其公开仓库列表
+  - `python tools/gen_stats.py`：只调用公开端点 `api.github.com/users/{USER}` 与其公开仓库列表
     （`per_page=100`，公开仓库超过 100 个要补分页）。口径：非 fork、有主语言的仓库按**主语言出现次数**统计前 3。
-  - `python tools/gen_contrib.py`：需要 token，按 `GITHUB_TOKEN` / `GH_TOKEN` / 已登录 `gh auth token` 顺序取。
-    PowerShell 下：`$env:GITHUB_TOKEN = (gh auth token); python tools/gen_contrib.py`。
+    有 `GITHUB_TOKEN` / `GH_TOKEN` 时会附带 `Authorization` 以减少匿名限流，但公开端点决定了**只统计公开仓库**；
+    不要改成 `/user/repos`（会把私有仓库算进仓库数、Star 和语言分布）。
+  - `python tools/gen_contrib.py`：需要 token，按 `CONTRIB_TOKEN` / `GITHUB_TOKEN` / `GH_TOKEN` / 已登录 `gh auth token` 顺序取。
     数据来自 GraphQL `contributionsCollection`，输出含活跃天数、最长连续、单日峰值。
+    口径：**本人 token** 的日历包含私有仓库的每日提交计数（产物只有汇总格子，不含仓库名/内容）；
+    Actions 默认 `GITHUB_TOKEN` 只能看到公开贡献。工作流为热力图步骤注入
+    `secrets.CONTRIB_TOKEN || secrets.GITHUB_TOKEN`：要包含私有提交，需在仓库
+    Settings → Secrets and variables → Actions 新建 secret `CONTRIB_TOKEN`（fine-grained PAT：All repositories +
+    Metadata/Contents read；或 classic PAT 带 `repo` scope）；未配置时自动回退默认 token，仅统计公开贡献。
 
 ## 自动化：`.github/workflows/update-stats.yml`
 
@@ -128,13 +134,14 @@ assets/
 - **流程**：`gen_stats.py` → `gen_contrib.py` → `git add assets/stats.svg assets/stats-dark.svg
   assets/contrib.svg assets/contrib-dark.svg` → 暂存区有变化才以 `github-actions[bot]` 身份提交
   `chore: 更新统计卡片与贡献热力图` 并 push。
-- **权限**：`permissions.contents: write`，用工作流自动注入的 `secrets.GITHUB_TOKEN`。
+- **权限**：`permissions.contents: write`，用工作流默认注入的 `secrets.GITHUB_TOKEN` 提交；
+  热力图步骤额外优先使用 `secrets.CONTRIB_TOKEN`（本人 PAT，用于统计私有仓库贡献，见上文）。
 - **注意**：
   - 不要把 `git add` 范围扩到手写文件（README、名签等），这个工作流只负责 4 个 SVG。
+  - 统计卡片（仓库数、Star、语言分布）与精选项目表只展示公开仓库；私有仓库只参与热力图的每日贡献计数。
   - 公开仓库标准 runner 免费；Free 账号私有仓库每月 $12 计算额度（约 2000 分钟 Linux），当前用量每月约 10 分钟。
-  - `gen_stats.py` 目前请求没带 Token，走匿名 REST（每 IP 60 次/小时，runner 为共享 IP），
-    2026-12-24 曾因 `HTTP 403: rate limit exceeded` 失败一次。若要加固，在 `fetch()` 的 headers
-    加 `Authorization: Bearer {GITHUB_TOKEN}`（工作流已注入该环境变量）。
+  - `gen_stats.py` 已附带 `Authorization: Bearer {GITHUB_TOKEN}`（工作流已注入该环境变量），避免匿名 REST
+    （每 IP 60 次/小时，runner 为共享 IP）触发 403；2026-12-24 曾因此失败一次。
   - 公开仓库连续 60 天无活动会被 GitHub 自动禁用定时工作流；每天 bot 提交算活动，风险低。
 
 ## 校验与提交

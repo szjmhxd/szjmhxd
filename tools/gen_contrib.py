@@ -5,10 +5,14 @@
   · 5 档强度用青→品红的色阶，和整页配色统一
   · 额外给出活跃天数 / 最长连续 / 峰值，这三点原生图没有
   · 数据随 GitHub Actions 每日重算，不会手写过期数字
+  · 私有仓库贡献：本人 token 的 contributionsCollection 日历包含私有仓库的每日提交计数
+    （只用于汇总画格子，产物里不会出现仓库名/内容）；Actions 的默认 GITHUB_TOKEN 只能看到公开贡献，
+    因此工作流优先使用仓库 secret CONTRIB_TOKEN，未配置时回退默认 token（仅公开口径）
 
 用法：
     python tools/gen_contrib.py            # 用 gh auth token
     GITHUB_TOKEN=xxx python tools/gen_contrib.py
+    CONTRIB_TOKEN=xxx python tools/gen_contrib.py
 输出：assets/contrib.svg、assets/contrib-dark.svg
 """
 import json
@@ -74,7 +78,11 @@ def level_of(n):
 
 
 def token():
-    tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    tok = (
+        os.environ.get("CONTRIB_TOKEN")
+        or os.environ.get("GITHUB_TOKEN")
+        or os.environ.get("GH_TOKEN")
+    )
     if tok:
         return tok
     gh = shutil.which("gh")
